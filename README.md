@@ -214,10 +214,6 @@ Baseline random search algorithm for comparison purposes.
 
 This project is developed as part of academic coursework at the University of Passau.
 
-## Contact
-
-For questions or issues related to this project, please contact the development team or create an issue in the repository.
-
 ## Academic Context
 
 This project is developed as part of the **Search-Based Software Engineering** course at the **University of Passau**, Faculty of Computer Science and Mathematics. It demonstrates the application of search algorithms to software engineering problems, specifically test suite minimisation.
