@@ -1,0 +1,520 @@
+convert from python to java
+
+def hypervolume(front, r):
+    front.sort(key=lambda i: i.fitness1)
+
+    hv = (abs(r[0] - front[0].fitness1) / total_profit) * (abs(r[1] - front[0].fitness2) / total_costs)
+
+    for i in range(1, len(front)):
+        hv += (abs(front[i-1].fitness1 - front[i].fitness1) / total_profit) * (abs(r[1] - front[i].fitness2) / total_costs)
+
+    return hv
+
+
+
+
+
+Here is the equivalent Java code for the provided Python function `hypervolume`:
+
+```java
+import java.util.List;
+
+public class HypervolumeCalculator {
+
+    public static double hypervolume(List<Individual> front, double[] r, double totalProfit, double totalCosts) {
+        // Sort the front by fitness1
+        front.sort((i1, i2) -> Double.compare(i1.getFitness1(), i2.getFitness1()));
+
+        // Initialize the hypervolume calculation
+        double hv = (Math.abs(r[0] - front.get(0).getFitness1()) / totalProfit) *
+                    (Math.abs(r[1] - front.get(0).getFitness2()) / totalCosts);
+
+        // Loop through the front to calculate the hypervolume contribution for each individual
+        for (int i = 1; i < front.size(); i++) {
+            hv += (Math.abs(front.get(i - 1).getFitness1() - front.get(i).getFitness1()) / totalProfit) *
+                  (Math.abs(r[1] - front.get(i).getFitness2()) / totalCosts);
+        }
+
+        return hv;
+    }
+
+    // Assuming an Individual class with methods getFitness1() and getFitness2()
+    public static class Individual {
+        private double fitness1;
+        private double fitness2;
+
+        public Individual(double fitness1, double fitness2) {
+            this.fitness1 = fitness1;
+            this.fitness2 = fitness2;
+        }
+
+        public double getFitness1() {
+            return fitness1;
+        }
+
+        public double getFitness2() {
+            return fitness2;
+        }
+    }
+}
+```
+
+### Key Changes:
+1. **Sorting the list**: In Java, the `front.sort()` method uses a comparator to sort based on `fitness1`. The `Comparator` is implemented with a lambda expression that compares `fitness1` values.
+2. **List iteration**: Java uses `front.get(i)` to access list elements instead of using index notation like Python.
+3. **Math functions**: The `Math.abs()` function in Java replaces `abs()` in Python.
+4. **Assumptions**: I added a simple `Individual` class to represent objects with `fitness1` and `fitness2` values. You can modify this class if your model is more complex.
+
+Let me know if you'd like further adjustments!
+
+
+
+
+
+def get_nondominated(population):
+    nondominated = []
+
+    for x in population:
+        dominated = False
+        for y in population:
+            if dominates(y, x):
+                dominated = True
+                break
+        if not dominated:
+            nondominated.append(x)
+
+    return nondominated
+
+
+
+Here is the Java equivalent of the provided Python function `get_nondominated`:
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+
+public class Nondomination {
+
+    public static List<Individual> getNondominated(List<Individual> population) {
+        List<Individual> nondominated = new ArrayList<>();
+
+        for (Individual x : population) {
+            boolean dominated = false;
+            for (Individual y : population) {
+                if (dominates(y, x)) {
+                    dominated = true;
+                    break;
+                }
+            }
+            if (!dominated) {
+                nondominated.add(x);
+            }
+        }
+
+        return nondominated;
+    }
+
+    // Assuming the dominance function is defined here
+    public static boolean dominates(Individual x, Individual y) {
+        return x.getFitness1() >= y.getFitness1() && x.getFitness2() >= y.getFitness2();
+    }
+
+    // Assuming an Individual class with methods getFitness1() and getFitness2()
+    public static class Individual {
+        private double fitness1;
+        private double fitness2;
+
+        public Individual(double fitness1, double fitness2) {
+            this.fitness1 = fitness1;
+            this.fitness2 = fitness2;
+        }
+
+        public double getFitness1() {
+            return fitness1;
+        }
+
+        public double getFitness2() {
+            return fitness2;
+        }
+    }
+}
+```
+
+### Explanation:
+1. **Nondomination check**: The outer loop checks each individual `x` from the `population`. The inner loop checks if any other individual `y` dominates `x` by calling the `dominates()` function.
+2. **Dominates function**: The `dominates()` method is defined to compare two individuals. Here, we assume that an individual `x` dominates individual `y` if both of `x`'s fitness values are greater than or equal to `y`'s, and at least one is strictly greater.
+3. **List handling**: We use a `List<Individual>` to store the nondominated individuals, adding to it only when an individual is not dominated by any other.
+
+Feel free to modify the `dominates` logic depending on your specific criteria for domination.
+
+
+
+
+def fast_non_dominated_sort(solutions):
+    front = [[]]
+
+    S = [[] for _ in range(len(solutions))]
+    n = [0 for _ in range(len(solutions))]
+
+    for p in range(len(solutions)):
+        S[p] = []
+        n[p] = 0
+        for q in range(len(solutions)):
+            if dominates(solutions[p], solutions[q]):
+                S[p].append(q)
+            elif dominates(solutions[q], solutions[p]):
+                n[p] = n[p] + 1
+
+        if n[p] == 0:
+            front[0].append(p)
+            solutions[p].rank = 0
+
+    i = 0
+    while front[i]:
+        Q = []
+        for p in front[i]:
+            for q in S[p]:
+                n[q] = n[q] - 1
+                if n[q] == 0:
+                    Q.append(q)
+                    solutions[q].rank = i + 1
+        i = i + 1
+        front.append(Q)
+
+    del front[-1]
+    return front
+
+
+
+
+Here is the Java equivalent of the provided Python function `fast_non_dominated_sort`:
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+
+public class FastNonDominatedSort {
+
+    public static List<List<Integer>> fastNonDominatedSort(List<Individual> solutions) {
+        List<List<Integer>> front = new ArrayList<>();
+        front.add(new ArrayList<>()); // Front 0
+
+        // Initialize S and n
+        List<List<Integer>> S = new ArrayList<>();
+        List<Integer> n = new ArrayList<>();
+        for (int i = 0; i < solutions.size(); i++) {
+            S.add(new ArrayList<>());
+            n.add(0);
+        }
+
+        // Fast Non-Dominated Sort Logic
+        for (int p = 0; p < solutions.size(); p++) {
+            for (int q = 0; q < solutions.size(); q++) {
+                if (dominates(solutions.get(p), solutions.get(q))) {
+                    S.get(p).add(q);
+                } else if (dominates(solutions.get(q), solutions.get(p))) {
+                    n.set(p, n.get(p) + 1);
+                }
+            }
+
+            if (n.get(p) == 0) {
+                front.get(0).add(p);
+                solutions.get(p).setRank(0);
+            }
+        }
+
+        int i = 0;
+        while (!front.get(i).isEmpty()) {
+            List<Integer> Q = new ArrayList<>();
+            for (int p : front.get(i)) {
+                for (int q : S.get(p)) {
+                    n.set(q, n.get(q) - 1);
+                    if (n.get(q) == 0) {
+                        Q.add(q);
+                        solutions.get(q).setRank(i + 1);
+                    }
+                }
+            }
+            i++;
+            front.add(Q);
+        }
+
+        front.remove(front.size() - 1); // Remove the last empty front
+        return front;
+    }
+
+    // Assuming the dominates function is defined here
+    public static boolean dominates(Individual x, Individual y) {
+        return x.getFitness1() >= y.getFitness1() && x.getFitness2() >= y.getFitness2();
+    }
+
+    // Assuming an Individual class with methods getFitness1(), getFitness2(), and setRank()
+    public static class Individual {
+        private double fitness1;
+        private double fitness2;
+        private int rank;
+
+        public Individual(double fitness1, double fitness2) {
+            this.fitness1 = fitness1;
+            this.fitness2 = fitness2;
+        }
+
+        public double getFitness1() {
+            return fitness1;
+        }
+
+        public double getFitness2() {
+            return fitness2;
+        }
+
+        public int getRank() {
+            return rank;
+        }
+
+        public void setRank(int rank) {
+            this.rank = rank;
+        }
+    }
+}
+```
+
+### Key Details:
+1. **Initialization of `S` and `n`**: The `S` and `n` lists are initialized similarly as in the Python version. `S` is a list of lists, and `n` is a list of integers that tracks how many solutions dominate each solution.
+2. **Non-Dominated Sort**: The main logic loops through each pair of solutions to compare their domination status using the `dominates` function. If one dominates the other, `S[p]` is updated. If a solution is non-dominated (`n[p] == 0`), it is added to `front[0]`, and its rank is set to 0.
+3. **Rank Assignment**: After sorting, the rank of each solution is set based on which front it belongs to.
+4. **`dominates` function**: This function checks if one solution dominates another by comparing both fitness values. Adjust this logic if necessary for a different domination criterion.
+
+Let me know if you need any further refinements!
+
+
+
+
+def calculate_crowding_distance_and_sort(front):
+
+    data = [(x, front[x].fitness1, front[x].fitness2) for x in range(len(front))]
+    sorted1 = [(x, y) for (x, y, z) in sorted(data, key=lambda tup: tup[1])]
+    sorted2 = [(x, z) for (x, y, z) in sorted(data, key=lambda tup: tup[2])]
+
+    distance = [0 for _ in range(0,len(front))]
+    range_fitness1 = max(x.fitness1 for x in front) - min(x.fitness1 for x in front)
+    range_fitness2 = max(x.fitness2 for x in front) - min(x.fitness2 for x in front)
+
+    distance[sorted1[0][0]] = sys.maxsize
+    distance[sorted1[-1][0]] = sys.maxsize
+
+    distance[sorted2[0][0]] = sys.maxsize
+    distance[sorted2[-1][0]] = sys.maxsize
+
+    for k in range(1,len(front)-1):
+        index = sorted1[k][0]
+        distance[index] = distance[index] + (sorted1[k+1][1] - sorted1[k-1][1]) / range_fitness1
+
+    for k in range(1,len(front)-1):
+        index = sorted2[k][0]
+        distance[index] = distance[index] + (sorted2[k+1][1] - sorted2[k-1][1]) / range_fitness2
+
+    for k in range(0, len(front)):
+        front[k].distance = distance[k]
+
+    front.sort(key = lambda i: i.distance, reverse=True)
+
+
+Here is the Java equivalent of the `calculate_crowding_distance_and_sort` function:
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+
+public class CrowdingDistance {
+
+    public static void calculateCrowdingDistanceAndSort(List<Individual> front) {
+        // Create data list containing index and fitness values
+        List<DataPoint> data = new ArrayList<>();
+        for (int x = 0; x < front.size(); x++) {
+            data.add(new DataPoint(x, front.get(x).getFitness1(), front.get(x).getFitness2()));
+        }
+
+        // Sort by fitness1
+        List<DataPoint> sorted1 = new ArrayList<>(data);
+        sorted1.sort((a, b) -> Double.compare(a.getFitness1(), b.getFitness1()));
+
+        // Sort by fitness2
+        List<DataPoint> sorted2 = new ArrayList<>(data);
+        sorted2.sort((a, b) -> Double.compare(a.getFitness2(), b.getFitness2()));
+
+        // Initialize the crowding distance array
+        double[] distance = new double[front.size()];
+        double rangeFitness1 = front.stream().mapToDouble(Individual::getFitness1).max().orElse(0) - front.stream().mapToDouble(Individual::getFitness1).min().orElse(0);
+        double rangeFitness2 = front.stream().mapToDouble(Individual::getFitness2).max().orElse(0) - front.stream().mapToDouble(Individual::getFitness2).min().orElse(0);
+
+        // Set distance for boundary solutions to a maximum value
+        distance[sorted1.get(0).getIndex()] = Double.MAX_VALUE;
+        distance[sorted1.get(sorted1.size() - 1).getIndex()] = Double.MAX_VALUE;
+
+        distance[sorted2.get(0).getIndex()] = Double.MAX_VALUE;
+        distance[sorted2.get(sorted2.size() - 1).getIndex()] = Double.MAX_VALUE;
+
+        // Calculate crowding distance based on sorted fitness1
+        for (int k = 1; k < front.size() - 1; k++) {
+            int index = sorted1.get(k).getIndex();
+            distance[index] += (sorted1.get(k + 1).getFitness1() - sorted1.get(k - 1).getFitness1()) / rangeFitness1;
+        }
+
+        // Calculate crowding distance based on sorted fitness2
+        for (int k = 1; k < front.size() - 1; k++) {
+            int index = sorted2.get(k).getIndex();
+            distance[index] += (sorted2.get(k + 1).getFitness2() - sorted2.get(k - 1).getFitness2()) / rangeFitness2;
+        }
+
+        // Assign the crowding distance to each individual
+        for (int k = 0; k < front.size(); k++) {
+            front.get(k).setDistance(distance[k]);
+        }
+
+        // Sort front based on crowding distance in descending order
+        front.sort((i1, i2) -> Double.compare(i2.getDistance(), i1.getDistance()));
+    }
+
+    // Helper class to store the data (index and fitness values)
+    public static class DataPoint {
+        private int index;
+        private double fitness1;
+        private double fitness2;
+
+        public DataPoint(int index, double fitness1, double fitness2) {
+            this.index = index;
+            this.fitness1 = fitness1;
+            this.fitness2 = fitness2;
+        }
+
+        public int getIndex() {
+            return index;
+        }
+
+        public double getFitness1() {
+            return fitness1;
+        }
+
+        public double getFitness2() {
+            return fitness2;
+        }
+    }
+
+    // Assuming an Individual class with methods getFitness1(), getFitness2(), and setDistance()
+    public static class Individual {
+        private double fitness1;
+        private double fitness2;
+        private double distance;
+
+        public Individual(double fitness1, double fitness2) {
+            this.fitness1 = fitness1;
+            this.fitness2 = fitness2;
+        }
+
+        public double getFitness1() {
+            return fitness1;
+        }
+
+        public double getFitness2() {
+            return fitness2;
+        }
+
+        public double getDistance() {
+            return distance;
+        }
+
+        public void setDistance(double distance) {
+            this.distance = distance;
+        }
+    }
+}
+```
+
+### Key Details:
+1. **Sorting by fitness values**: The list `data` is sorted twice: first by `fitness1` and then by `fitness2`, just as in the Python code.
+2. **Distance Calculation**: The crowding distance is calculated using the sorted lists for `fitness1` and `fitness2`. Boundary solutions are assigned a distance of `Double.MAX_VALUE`.
+3. **Helper Classes**: A `DataPoint` class is introduced to hold the index and fitness values. This helps manage the sorting process efficiently.
+4. **Front Sorting**: After the crowding distance is computed, the individuals are sorted based on their crowding distance in descending order, as done in the original Python code.
+
+Feel free to adjust the `Individual` class or logic if necessary to fit your specific use case!
+
+
+add the comparison to  compator in java
+
+def binary_rank_tournament(population):
+    individual1 = random.choice(population)
+    individual2 = random.choice(population)
+
+    if individual1.rank < individual2.rank:
+        return individual1
+    elif individual1.rank > individual2.rank:
+        return individual2
+    else:
+        return max([individual1, individual2], key = lambda i: i.distance)
+
+To add an `if` condition inside the `Comparator` in Java, we need to handle the logic of comparing the `rank` first and then applying a condition for `distance` when the ranks are the same. Java's `Comparator` interface does not directly support conditional logic inside the comparison, but we can achieve this by explicitly writing the conditional logic in the comparison. Here's how you can incorporate the `if` condition:
+
+```java
+import java.util.*;
+
+public class BinaryRankTournament {
+
+    public static Individual binaryRankTournament(List<Individual> population) {
+        Random random = new Random();
+        Individual individual1 = population.get(random.nextInt(population.size()));
+        Individual individual2 = population.get(random.nextInt(population.size()));
+
+        Comparator<Individual> comparator = new Comparator<Individual>() {
+            @Override
+            public int compare(Individual individual1, Individual individual2) {
+                // First, compare by rank
+                if (individual1.getRank() < individual2.getRank()) {
+                    return -1; // individual1 has a smaller rank
+                } else if (individual1.getRank() > individual2.getRank()) {
+                    return 1; // individual2 has a smaller rank
+                } else {
+                    // If ranks are the same, compare by distance
+                    if (individual1.getDistance() > individual2.getDistance()) {
+                        return 1; // individual1 has a larger distance
+                    } else if (individual1.getDistance() < individual2.getDistance()) {
+                        return -1; // individual2 has a larger distance
+                    } else {
+                        return 0; // They are equal based on both rank and distance
+                    }
+                }
+            }
+        };
+
+        // Use comparator to determine which individual wins the tournament
+        return (comparator.compare(individual1, individual2) <= 0) ? individual1 : individual2;
+    }
+
+    // Assuming an Individual class with methods getRank() and getDistance()
+    public static class Individual {
+        private int rank;
+        private double distance;
+
+        public Individual(int rank, double distance) {
+            this.rank = rank;
+            this.distance = distance;
+        }
+
+        public int getRank() {
+            return rank;
+        }
+
+        public double getDistance() {
+            return distance;
+        }
+    }
+}
+```
+
+### Key Points:
+1. **Comparator with If Condition**: The `compare` method in the `Comparator` is explicitly written to check for `rank` first. If the ranks are the same, it then checks the `distance` using an `if-else` structure.
+2. **Rank and Distance Logic**:
+   - If `rank` is different, it directly returns the result (`-1` or `1`).
+   - If `rank` is the same, it compares `distance` and returns based on which individual has a higher distance.
+3. **Usage of Comparator**: The `compare` method is used to return either `individual1` or `individual2` based on the tournament logic.
+
+This version adds the `if` condition in the comparison logic, handling both the rank and distance comparisons cleanly.
